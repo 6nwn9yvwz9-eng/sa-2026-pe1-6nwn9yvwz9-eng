@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+  xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  id="Definitions_AIReview"
+  targetNamespace="http://bpmn.io/schema/bpmn"
+  exporter="Copilot"
+  exporterVersion="1.0">
+  <bpmn:process id="Process_AsIs" name="Ручной разбор отзывов как есть" isExecutable="false">
+    <bpmn:startEvent id="Start" name="Появилась партия отзывов" />
+    <bpmn:task id="Task_Select" name="Выбрать товар и период" />
+    <bpmn:task id="Task_Collect" name="Собрать рабочий список и исходные ID" />
+    <bpmn:task id="Task_Group" name="Объединить отзывы по смыслу" />
+    <bpmn:exclusiveGateway id="Gateway_Unclear" name="Текст неоднозначен?" />
+    <bpmn:task id="Task_Unclear" name="Отметить неопределенность и сохранить примеры" />
+    <bpmn:task id="Task_Add" name="Добавить отзыв в тему" />
+    <bpmn:exclusiveGateway id="Gateway_All" name="Все отзывы обработаны?" />
+    <bpmn:task id="Task_Assess" name="Раздельно оценить частоту и тяжесть" />
+    <bpmn:exclusiveGateway id="Gateway_Risk" name="Есть риск или инцидент?" />
+    <bpmn:task id="Task_Severe" name="Выделить редкую серьезную проблему" />
+    <bpmn:task id="Task_Normal" name="Сформировать обычный приоритет" />
+    <bpmn:task id="Task_Assign" name="Назначить проверку и ответственного" />
+    <bpmn:exclusiveGateway id="Gateway_Answer" name="Нужен публичный ответ?" />
+    <bpmn:task id="Task_Draft" name="Подготовить черновик ответа" />
+    <bpmn:exclusiveGateway id="Gateway_Approved" name="Менеджер подтверждает?" />
+    <bpmn:task id="Task_Revise" name="Исправить или отклонить черновик" />
+    <bpmn:task id="Task_Publish" name="Передать черновик человеку для публикации" />
+    <bpmn:endEvent id="End_Task" name="Задача записана" />
+    <bpmn:endEvent id="End_Publish" name="Публикация вне границы системы" />
+
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Task_Select" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Task_Select" targetRef="Task_Collect" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Task_Collect" targetRef="Task_Group" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="Task_Group" targetRef="Gateway_Unclear" />
+    <bpmn:sequenceFlow id="Flow_5" name="Да" sourceRef="Gateway_Unclear" targetRef="Task_Unclear" />
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Task_Unclear" targetRef="Task_Add" />
+    <bpmn:sequenceFlow id="Flow_7" name="Нет" sourceRef="Gateway_Unclear" targetRef="Task_Add" />
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Task_Add" targetRef="Gateway_All" />
+    <bpmn:sequenceFlow id="Flow_9" name="Нет" sourceRef="Gateway_All" targetRef="Task_Group" />
+    <bpmn:sequenceFlow id="Flow_10" name="Да" sourceRef="Gateway_All" targetRef="Task_Assess" />
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Task_Assess" targetRef="Gateway_Risk" />
+    <bpmn:sequenceFlow id="Flow_12" name="Да" sourceRef="Gateway_Risk" targetRef="Task_Severe" />
+    <bpmn:sequenceFlow id="Flow_13" name="Нет" sourceRef="Gateway_Risk" targetRef="Task_Normal" />
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Task_Severe" targetRef="Task_Assign" />
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Task_Normal" targetRef="Task_Assign" />
+    <bpmn:sequenceFlow id="Flow_16" sourceRef="Task_Assign" targetRef="Gateway_Answer" />
+    <bpmn:sequenceFlow id="Flow_17" name="Нет" sourceRef="Gateway_Answer" targetRef="End_Task" />
+    <bpmn:sequenceFlow id="Flow_18" name="Да" sourceRef="Gateway_Answer" targetRef="Task_Draft" />
+    <bpmn:sequenceFlow id="Flow_19" sourceRef="Task_Draft" targetRef="Gateway_Approved" />
+    <bpmn:sequenceFlow id="Flow_20" name="Нет" sourceRef="Gateway_Approved" targetRef="Task_Revise" />
+    <bpmn:sequenceFlow id="Flow_21" sourceRef="Task_Revise" targetRef="Task_Draft" />
+    <bpmn:sequenceFlow id="Flow_22" name="Да" sourceRef="Gateway_Approved" targetRef="Task_Publish" />
+    <bpmn:sequenceFlow id="Flow_23" sourceRef="Task_Publish" targetRef="End_Publish" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
+    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Process_AsIs" />
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
